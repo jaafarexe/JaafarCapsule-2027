@@ -5,6 +5,7 @@ import android.annotation.SuppressLint
 import android.content.pm.PackageManager
 import android.media.MediaCodecList
 import android.media.MediaFormat
+import android.view.ViewGroup
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.camera.core.Camera
@@ -37,10 +38,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -97,8 +96,19 @@ import com.jaafar.capsule2027.core.designsystem.haptics.CapsuleHaptics
 import com.jaafar.capsule2027.core.designsystem.theme.CapsuleTheme
 import com.jaafar.capsule2027.domain.model.Mood
 import com.jaafar.capsule2027.notifications.OemBatteryHelper
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+
+/**
+ * Coarse UI stage used as the AnimatedContent key so transitioning VIEWFINDER -> RECORDING
+ * stays in the exact same CAMERA subtree and never re-parents PreviewView or re-binds CameraX.
+ */
+private enum class CaptureStage {
+    CAMERA,
+    MOOD,
+    SEALED
+}
 
 @OptIn(ExperimentalLayoutApi::class)
 @SuppressLint("MissingPermission")
@@ -136,20 +146,41 @@ fun CaptureScreen(
     var activeCamera by remember { mutableStateOf<Camera?>(null) }
     var videoCapture by remember { mutableStateOf<VideoCapture<Recorder>?>(null) }
     var activeRecording by remember { mutableStateOf<Recording?>(null) }
-    val previewView = remember { PreviewView(context).apply { implementationMode = PreviewView.ImplementationMode.PERFORMANCE } }
+    var autoStopJob by remember { mutableStateOf<Job?>(null) }
+    var sweepJob by remember { mutableStateOf<Job?>(null) }
+    var cameraReady by remember { mutableStateOf(false) }
+
+    val previewView = remember {
+        PreviewView(context).apply {
+            implementationMode = PreviewView.ImplementationMode.PERFORMANCE
+        }
+    }
     val sweepProgress = remember { Animatable(0f) }
 
-    // Bind camera ONLY during VIEWFINDER / RECORDING; IMMEDIATELY unbind on finalize (ZERO preview invariant!)
-    DisposableEffect(hasPermissions, state.isFrontCamera, state.phase) {
-        if (!hasPermissions || (state.phase != CapturePhase.VIEWFINDER && state.phase != CapturePhase.RECORDING)) {
-            cameraProvider?.unbindAll()
+    val isCameraActive = state.phase == CapturePhase.VIEWFINDER || state.phase == CapturePhase.RECORDING
+    val stage = when (state.phase) {
+        CapturePhase.VIEWFINDER, CapturePhase.RECORDING -> CaptureStage.CAMERA
+        CapturePhase.MOOD_SHEET, CapturePhase.SAVING -> CaptureStage.MOOD
+        CapturePhase.SEALED -> CaptureStage.SEALED
+    }
+
+    // Bind camera ONLY when permissions, lens, or coarse active state changes.
+    // Crucially does NOT depend on VIEWFINDER <-> RECORDING so CameraX is NEVER torn down on shutter tap!
+    DisposableEffect(hasPermissions, state.isFrontCamera, isCameraActive) {
+        if (!hasPermissions || !isCameraActive) {
+            cameraReady = false
+            runCatching { cameraProvider?.unbindAll() }
             activeCamera = null
+            videoCapture = null
             return@DisposableEffect onDispose { }
         }
 
         val future = ProcessCameraProvider.getInstance(context)
         val executor = ContextCompat.getMainExecutor(context)
+        var disposed = false
+
         future.addListener({
+            if (disposed) return@addListener
             try {
                 val provider = future.get()
                 cameraProvider = provider
@@ -173,46 +204,77 @@ fun CaptureScreen(
                 val cam = provider.bindToLifecycle(lifecycleOwner, selector, preview, vc)
                 activeCamera = cam
                 videoCapture = vc
-            } catch (_: Throwable) {
+                cameraReady = true
+            } catch (t: Throwable) {
+                cameraReady = false
+                viewModel.onRecordingFinalized(
+                    false,
+                    t.localizedMessage ?: context.getString(R.string.capture_error_generic)
+                )
             }
         }, executor)
 
         onDispose {
-            activeRecording?.stop()
+            disposed = true
+            autoStopJob?.cancel()
+            autoStopJob = null
+            sweepJob?.cancel()
+            sweepJob = null
+            runCatching { activeRecording?.stop() }
+            activeRecording = null
+            runCatching { cameraProvider?.unbindAll() }
+            activeCamera = null
+            videoCapture = null
+            cameraReady = false
         }
     }
 
     LaunchedEffect(state.torchEnabled, activeCamera) {
-        try {
+        runCatching {
             if (activeCamera?.cameraInfo?.hasFlashUnit() == true) {
                 activeCamera?.cameraControl?.enableTorch(state.torchEnabled)
             }
-        } catch (_: Throwable) {
         }
     }
 
     fun startOneSecondCapture() {
         val vc = videoCapture ?: return
-        if (state.phase != CapturePhase.VIEWFINDER) return
+        if (!cameraReady || state.phase != CapturePhase.VIEWFINDER || activeRecording != null) return
+
+        val cameraGranted = ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) ==
+            PackageManager.PERMISSION_GRANTED
+        val audioGranted = ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) ==
+            PackageManager.PERMISSION_GRANTED
+        if (!cameraGranted || !audioGranted) {
+            hasPermissions = false
+            permLauncher.launch(arrayOf(Manifest.permission.CAMERA, Manifest.permission.RECORD_AUDIO))
+            return
+        }
+
         if (!viewModel.hasEnoughStorage()) {
             viewModel.onRecordingFinalized(false, context.getString(R.string.capture_storage_low))
             return
         }
 
-        val outputFile = viewModel.pendingOutputFile()
-        if (outputFile.exists()) outputFile.delete()
-        val codecName = if (state.preferHevc && isHevcHardwareSupported()) "HEVC" else "H264"
-        val outputOptions = FileOutputOptions.Builder(outputFile).build()
+        try {
+            val outputFile = viewModel.pendingOutputFile()
+            outputFile.parentFile?.mkdirs()
+            if (outputFile.exists()) outputFile.delete()
+            val codecName = if (state.preferHevc && isHevcHardwareSupported()) "HEVC" else "H264"
+            val outputOptions = FileOutputOptions.Builder(outputFile).build()
 
-        CapsuleHaptics.shutterStart(context)
-        activeRecording = vc.output
-            .prepareRecording(context, outputOptions)
-            .withAudioEnabled()
-            .start(ContextCompat.getMainExecutor(context)) { event ->
+            CapsuleHaptics.shutterStart(context)
+            val pending = vc.output
+                .prepareRecording(context, outputOptions)
+                .withAudioEnabled()
+
+            var thisRecording: Recording? = null
+            thisRecording = pending.start(ContextCompat.getMainExecutor(context)) { event ->
                 when (event) {
                     is VideoRecordEvent.Start -> {
                         viewModel.onRecordingStarted(codecName)
-                        scope.launch {
+                        sweepJob?.cancel()
+                        sweepJob = scope.launch {
                             sweepProgress.snapTo(0f)
                             sweepProgress.animateTo(
                                 targetValue = 1f,
@@ -222,19 +284,27 @@ fun CaptureScreen(
                                 )
                             )
                         }
-                        scope.launch {
+                        autoStopJob?.cancel()
+                        autoStopJob = scope.launch {
                             delay(500L)
                             CapsuleHaptics.halfSecondTick(context)
                             delay(500L)
                             // HARD INVARIANT #2: Strict 1000ms auto-stop!
-                            activeRecording?.stop()
+                            runCatching { thisRecording?.stop() }
                         }
                     }
+
                     is VideoRecordEvent.Finalize -> {
-                        // Immediately unbind camera so zero captured frame can ever flash!
-                        cameraProvider?.unbindAll()
-                        activeCamera = null
+                        autoStopJob?.cancel()
+                        autoStopJob = null
+                        sweepJob?.cancel()
+                        sweepJob = null
                         activeRecording = null
+                        // Immediately unbind camera so zero captured frame can ever flash!
+                        runCatching { cameraProvider?.unbindAll() }
+                        activeCamera = null
+                        videoCapture = null
+                        cameraReady = false
                         if (!event.hasError()) {
                             CapsuleHaptics.autoStopDoublePulse(context)
                             viewModel.onRecordingFinalized(true)
@@ -247,6 +317,18 @@ fun CaptureScreen(
                     }
                 }
             }
+            activeRecording = thisRecording
+        } catch (t: Throwable) {
+            autoStopJob?.cancel()
+            autoStopJob = null
+            sweepJob?.cancel()
+            sweepJob = null
+            activeRecording = null
+            viewModel.onRecordingFinalized(
+                false,
+                t.localizedMessage ?: context.getString(R.string.capture_error_generic)
+            )
+        }
     }
 
     // Auto-dismiss after 2200ms on SEALED confirmation
@@ -259,16 +341,20 @@ fun CaptureScreen(
 
     Box(modifier = Modifier.fillMaxSize()) {
         AnimatedContent(
-            targetState = state.phase,
+            targetState = stage,
             transitionSpec = { fadeIn(tween(220)) togetherWith fadeOut(tween(200)) },
-            label = "capturePhase"
-        ) { phase ->
-            when (phase) {
-                CapturePhase.VIEWFINDER, CapturePhase.RECORDING -> {
+            label = "captureStage"
+        ) { currentStage ->
+            when (currentStage) {
+                CaptureStage.CAMERA -> {
+                    val isRecording = state.phase == CapturePhase.RECORDING
                     Box(modifier = Modifier.fillMaxSize().background(Color.Black)) {
                         if (hasPermissions) {
                             AndroidView(
-                                factory = { previewView },
+                                factory = {
+                                    (previewView.parent as? ViewGroup)?.removeView(previewView)
+                                    previewView
+                                },
                                 modifier = Modifier.fillMaxSize()
                             )
                         } else {
@@ -335,7 +421,7 @@ fun CaptureScreen(
                         ) {
                             GlassIconCircle(
                                 onClick = {
-                                    if (phase != CapturePhase.RECORDING) {
+                                    if (!isRecording) {
                                         viewModel.discardPending()
                                         onFinished()
                                     }
@@ -359,7 +445,7 @@ fun CaptureScreen(
                                     }
                                 }
                                 GlassIconCircle(
-                                    onClick = { if (phase != CapturePhase.RECORDING) viewModel.toggleCameraLens() }
+                                    onClick = { if (!isRecording) viewModel.toggleCameraLens() }
                                 ) {
                                     Icon(
                                         imageVector = Icons.Rounded.Cameraswitch,
@@ -389,7 +475,8 @@ fun CaptureScreen(
                                     Text(
                                         text = state.errorMessage!!,
                                         style = MaterialTheme.typography.labelMedium,
-                                        color = Color.White
+                                        color = Color.White,
+                                        textAlign = TextAlign.Center
                                     )
                                 }
                             }
@@ -402,7 +489,7 @@ fun CaptureScreen(
                             ) {
                                 Text(
                                     text = stringResource(
-                                        if (phase == CapturePhase.RECORDING) R.string.capture_recording_label
+                                        if (isRecording) R.string.capture_recording_label
                                         else R.string.capture_instruction
                                     ),
                                     style = MaterialTheme.typography.labelMedium,
@@ -415,7 +502,7 @@ fun CaptureScreen(
                                 modifier = Modifier
                                     .size(92.dp)
                                     .clickable(
-                                        enabled = hasPermissions && phase == CapturePhase.VIEWFINDER,
+                                        enabled = hasPermissions && cameraReady && !isRecording,
                                         interactionSource = remember { MutableInteractionSource() },
                                         indication = null,
                                         onClick = ::startOneSecondCapture
@@ -427,7 +514,7 @@ fun CaptureScreen(
                                     val arcSize = Size(size.width - stroke, size.height - stroke)
                                     val tl = Offset(stroke / 2f, stroke / 2f)
                                     drawArc(
-                                        color = Color.White.copy(alpha = 0.35f),
+                                        color = Color.White.copy(alpha = if (cameraReady) 0.35f else 0.16f),
                                         startAngle = 0f,
                                         sweepAngle = 360f,
                                         useCenter = false,
@@ -435,7 +522,7 @@ fun CaptureScreen(
                                         size = arcSize,
                                         style = Stroke(width = stroke)
                                     )
-                                    if (phase == CapturePhase.RECORDING) {
+                                    if (isRecording) {
                                         drawArc(
                                             color = colors.primaryAccent,
                                             startAngle = -90f,
@@ -449,9 +536,9 @@ fun CaptureScreen(
                                 }
                                 Box(
                                     modifier = Modifier
-                                        .size(if (phase == CapturePhase.RECORDING) 36.dp else 66.dp)
-                                        .clip(if (phase == CapturePhase.RECORDING) RoundedCornerShape(10.dp) else CircleShape)
-                                        .background(if (phase == CapturePhase.RECORDING) Color(0xFFEF4444) else Color.White)
+                                        .size(if (isRecording) 36.dp else 66.dp)
+                                        .clip(if (isRecording) RoundedCornerShape(10.dp) else CircleShape)
+                                        .background(if (isRecording) Color(0xFFEF4444) else Color.White)
                                 )
                             }
                         }
@@ -459,7 +546,8 @@ fun CaptureScreen(
                 }
 
                 // Abstract Glass Mood & Note Sheet (ZERO captured video frame or preview!)
-                CapturePhase.MOOD_SHEET, CapturePhase.SAVING -> {
+                CaptureStage.MOOD -> {
+                    val isSaving = state.phase == CapturePhase.SAVING
                     AmbientMeshBackground {
                         Box(
                             modifier = Modifier
@@ -557,10 +645,10 @@ fun CaptureScreen(
 
                                     LiquidGlassButton(
                                         onClick = viewModel::sealCapture,
-                                        enabled = phase != CapturePhase.SAVING,
+                                        enabled = !isSaving,
                                         modifier = Modifier.fillMaxWidth()
                                     ) {
-                                        if (phase == CapturePhase.SAVING) {
+                                        if (isSaving) {
                                             CircularProgressIndicator(
                                                 modifier = Modifier.size(18.dp),
                                                 color = colors.onPrimaryAccent,
@@ -581,7 +669,7 @@ fun CaptureScreen(
                 }
 
                 // HARD INVARIANT #5: Display ONLY the exact required message!
-                CapturePhase.SEALED -> {
+                CaptureStage.SEALED -> {
                     AmbientMeshBackground {
                         Box(
                             modifier = Modifier

@@ -119,9 +119,13 @@ fun CapsuleNavGraph(
 
                     composable(CapsuleRoutes.HOME) {
                         HomeScreen(
-                            onOpenCapture = { navController.navigate(CapsuleRoutes.CAPTURE) },
-                            onOpenRecap = { navController.navigate(CapsuleRoutes.RECAP) },
-                            onOpenSurprise = { navController.navigate(CapsuleRoutes.SURPRISE) }
+                            onOpenCapture = {
+                                navController.navigate(CapsuleRoutes.CAPTURE) {
+                                    launchSingleTop = true
+                                }
+                            },
+                            onOpenRecap = { navController.navigate(CapsuleRoutes.RECAP) { launchSingleTop = true } },
+                            onOpenSurprise = { navController.navigate(CapsuleRoutes.SURPRISE) { launchSingleTop = true } }
                         )
                     }
 
