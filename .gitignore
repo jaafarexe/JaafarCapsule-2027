@@ -1,0 +1,30 @@
+# Built artifacts & APKs (distributed privately via Drive, never GitHub)
+*.apk
+*.aab
+*.ap_
+*.dex
+build/
+app/build/
+.gradle/
+out/
+
+# Signing secrets (NEVER commit)
+*.jks
+*.keystore
+*.pepk
+signing.properties
+local-signing.properties
+local.properties
+
+# Android Studio / IDE
+.idea/
+*.iml
+captures/
+.externalNativeBuild/
+.cxx/
+*.hprof
+
+# OS
+.DS_Store
+Thumbs.db
+*.tmp

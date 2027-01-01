@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">JaafarCapsule 2027</string>
+    <string name="app_subtitle">كبسولة جعفر 2027</string>
+
+    <!-- Bottom Navigation -->
+    <string name="nav_home">الرئيسية</string>
+    <string name="nav_days">الأيام</string>
+    <string name="nav_recap">الملخص</string>
+    <string name="nav_settings">الإعدادات</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_step1_tag">الفكرة</string>
+    <string name="onboarding_step1_title">ثانية واحدة كل يوم، لسنة كاملة</string>
+    <string name="onboarding_step1_body">صوّر لحظتك اليومية بمجرد ما يوصلك الإشعار العشوائي، بدون معاينة أو تشتيت.</string>
+    <string name="onboarding_step2_tag">الخزنة المقفلة</string>
+    <string name="onboarding_step2_title">مشفّرة ومقفلة حتى 2028</string>
+    <string name="onboarding_step2_body">فيديوهاتك تُحفظ محلياً ومشفّرة داخل ذاكرة التطبيق فقط — لا معرض، لا سحابة، ولا معاينة قبل نهاية السنة.</string>
+    <string name="onboarding_step2_warning">حذف التطبيق يمسح الكبسولة نهائياً.</string>
+    <string name="onboarding_step3_tag">الإشعارات والكاميرا</string>
+    <string name="onboarding_step3_title">جاهز للبدء؟</string>
+    <string name="onboarding_perm_camera_title">الكاميرا والمايكروفون</string>
+    <string name="onboarding_perm_camera_desc">لالتقاط ثانية واحدة بدقة 1080p وحفظها مشفّرة فوراً.</string>
+    <string name="onboarding_perm_notif_title">التذكير اليومي العشوائي</string>
+    <string name="onboarding_perm_notif_desc">إشعار واحد عشوائي يومياً خلال ساعات استيقاظك.</string>
+    <string name="onboarding_perm_battery_title">توفير البطارية</string>
+    <string name="onboarding_perm_battery_desc">خطوة اختيارية لضمان وصول الإشعار بدقة على هاتفك.</string>
+    <string name="onboarding_next">التالي</string>
+    <string name="onboarding_start">ابدأ JaafarCapsule 2027</string>
+    <string name="onboarding_grant">تفعيل</string>
+    <string name="onboarding_granted">مفعّل</string>
+
+    <!-- Home -->
+    <string name="home_locked_badge">مقفلة حتى 2028</string>
+    <string name="home_unlocked_badge">مفتوحة الآن 2028</string>
+    <string name="home_day_of_year">اليوم %1$d من 365</string>
+    <string name="home_year_remaining">%1$d يوم و %2$d ساعة متبقية</string>
+    <string name="home_year_elapsed_label">انقضى من 2027</string>
+    <string name="home_stat_recorded">موثّقة</string>
+    <string name="home_stat_remaining">متبقية</string>
+    <string name="home_stat_streak">سلسلة</string>
+    <string name="home_streak_unit">%1$d يوم</string>
+    <string name="home_countdown_section">عدّادات الزمن الحيّة</string>
+    <string name="home_cd_year">نهاية السنة</string>
+    <string name="home_cd_month">نهاية الشهر</string>
+    <string name="home_cd_week">نهاية الأسبوع</string>
+    <string name="home_cd_day">نهاية اليوم</string>
+    <string name="home_capture_cta">صوّر ثانية اليوم</string>
+    <string name="home_capture_helper">ثانية واحدة فقط • بدون معاينة.</string>
+    <string name="home_recorded_today">تم توثيق كبسولة اليوم</string>
+    <string name="home_recorded_today_sub">مشفّرة ومقفلة داخل الخزنة حتى نهاية 2027</string>
+    <string name="home_next_reminder">الإشعار القادم: وقت عشوائي بين %1$s و %2$s</string>
+    <string name="home_reminders_paused">التذكير اليومي متوقف حالياً</string>
+    <string name="home_mystery_locked_title">مفاجأة آخر السنة السرية</string>
+    <string name="home_mystery_locked_body">هدية مخبّأة لا تعرف تفاصيلها حتى أنت — تُفتح تلقائياً ليلة دخول 2028.</string>
+    <string name="home_mystery_locked_chip">سرّي • مقفل</string>
+    <string name="home_mystery_unlocked_title">مفاجأتك السرية جاهزة ✨</string>
+    <string name="home_mystery_unlocked_body">انقر لفتح الهدية التي انتظرتك طوال 2027.</string>
+    <string name="home_clock_tamper_banner">تم رصد تغيّر كبير في تاريخ الجهاز — تحقق من ضبط الساعة التلقائي.</string>
+    <string name="home_open_recap">افتح ملخص 2027</string>
+
+    <!-- Capture -->
+    <string name="capture_close">إغلاق</string>
+    <string name="capture_instruction">ثانية واحدة فقط • لا توجد معاينة بعد التسجيل</string>
+    <string name="capture_perm_title">يلزم إذن الكاميرا والمايكروفون</string>
+    <string name="capture_perm_body">التسجيل يتم محلياً لمدة ثانية واحدة فقط ويُشفّر فوراً بدون أي معاينة.</string>
+    <string name="capture_grant_permission">منح الصلاحية</string>
+    <string name="capture_open_settings">فتح الإعدادات</string>
+    <string name="capture_storage_low">المساحة غير كافية لحفظ الكبسولة.</string>
+    <string name="capture_recording_label">جارٍ التوثيق…</string>
+    <string name="capture_mood_header">كيف كان يومك؟</string>
+    <string name="capture_note_placeholder">سطر واحد عن لحظتك اليوم… (اختياري)</string>
+    <string name="capture_save_cta">حفظ بالكبسولة</string>
+    <!-- HARD INVARIANT #5: EXACT COPY ONLY -->
+    <string name="capture_saved_exact">تم حفظ الفيديو بذاكرة التطبيق</string>
+    <string name="capture_error_generic">تعذّر حفظ اللحظة، حاول مجدداً.</string>
+
+    <!-- Calendar -->
+    <string name="calendar_title">أيام 2027</string>
+    <string name="calendar_subtitle">خريطة السنة المقفلة — بدون معاينات</string>
+    <string name="calendar_recorded_count">%1$d موثّق</string>
+    <string name="calendar_missed_count">%1$d فائت</string>
+    <string name="calendar_locked_badge">🔒 الفيديو مقفل حتى 1 يناير 2028</string>
+    <string name="calendar_empty_note">لم تُكتب ملاحظة لهذا اليوم.</string>
+    <string name="calendar_legend_recorded">موثّق</string>
+    <string name="calendar_legend_missed">فائت</string>
+    <string name="calendar_legend_future">قادم</string>
+    <string name="calendar_mood_breakdown">توزيع المزاج</string>
+    <string name="calendar_no_entries">ابدأ توثيق أول ثانية من سنتك لتظهر هنا.</string>
+
+    <!-- Settings -->
+    <string name="settings_title">الإعدادات والمظهر</string>
+    <string name="settings_appearance_title">وضع الإضاءة</string>
+    <string name="settings_mode_dark">داكن</string>
+    <string name="settings_mode_light">نهاري</string>
+    <string name="settings_mode_system">تلقائي</string>
+    <string name="settings_black_title">نوع السواد (في الوضع الداكن)</string>
+    <string name="settings_black_standard">أسود عادي</string>
+    <string name="settings_black_standard_desc">داكن متوازن بعمق هادئ</string>
+    <string name="settings_black_oled">أوليد OLED</string>
+    <string name="settings_black_oled_desc">أسود نقي #000000 للشاشة</string>
+    <string name="settings_black_matte">أسود ميت</string>
+    <string name="settings_black_matte_desc">كربوني مطفي #0B0B0C بلا توهج</string>
+    <string name="settings_palette_title">لوحات الألوان الفاخرة (15)</string>
+    <string name="settings_cat_modern">عصري</string>
+    <string name="settings_cat_arabic">عربي</string>
+    <string name="settings_cat_western">غربي</string>
+    <string name="settings_cat_eastern">شرقي</string>
+    <string name="settings_cat_divine">إلاهي</string>
+    <string name="settings_notif_section">التذكير اليومي العشوائي</string>
+    <string name="settings_notif_toggle">تفعيل التذكير اليومي العشوائي</string>
+    <string name="settings_window_from">من الساعة</string>
+    <string name="settings_window_to">إلى الساعة</string>
+    <string name="settings_timezone_label">المنطقة الزمنية</string>
+    <string name="settings_timezone_damascus">توقيت دمشق (Asia/Damascus)</string>
+    <string name="settings_timezone_device">توقيت الجهاز التلقائي</string>
+    <string name="settings_exact_alarm_label">صلاحية المنبّه الدقيق</string>
+    <string name="settings_exact_alarm_ok">مفعّلة</string>
+    <string name="settings_exact_alarm_missing">مقيّدة — انقر للتفعيل</string>
+    <string name="settings_battery_title">تحسين وصول الإشعارات بالخلفية</string>
+    <string name="settings_battery_open">فتح إعدادات البطارية</string>
+    <string name="settings_battery_samsung">على Samsung Galaxy (One UI): افتح معلومات التطبيق ← البطارية ← اختر «غير مقيّد»، وأزل التطبيق من «التطبيقات في وضع السكون العميق» داخل العناية بالجهاز.</string>
+    <string name="settings_battery_generic">اختر «غير مقيّد» في إعدادات البطارية لضمان وصول إشعارك العشوائي يومياً بدون تأخير.</string>
+    <string name="settings_security_section">الأمان والتخزين</string>
+    <string name="settings_flag_secure">منع لقطات الشاشة أثناء القفل</string>
+    <string name="settings_hevc_toggle">التصوير بدقة عالية HEVC</string>
+    <string name="settings_hevc_desc">تلقائياً يتحوّل إلى H.264 إن لم يدعم الجهاز</string>
+    <string name="settings_backup_warning">جميع الفيديوهات مشفّرة ومحفوظة محلياً داخل ذاكرة التطبيق فقط (بدون سحابة أو معرض). حذف التطبيق أو مسح بياناته سيمسح كبسولة 2027 نهائياً.</string>
+    <string name="settings_vault_summary">%1$d مقطع مشفّر ومقفل • %2$s MB</string>
+    <string name="settings_debug_section">وضع المطور (DEBUG فقط)</string>
+    <string name="settings_debug_unlock">فتح القفل للاختبار</string>
+    <string name="settings_debug_test_notif">اختبار إشعار الفتح السريع (5 ثوانٍ)</string>
+    <string name="settings_debug_seed">توليد 5 مقاطع تجريبية مشفّرة</string>
+    <string name="settings_debug_seed_done">تم توليد البيانات التجريبية بنجاح</string>
+    <string name="settings_debug_notif_done">سيصل الإشعار خلال 5 ثوانٍ</string>
+
+    <!-- Notifications -->
+    <string name="notif_channel_name">JaafarCapsule 2027 — التذكير اليومي</string>
+    <string name="notif_channel_desc">إشعار عشوائي واحد يومياً لتصوير ثانية واحدة من يومك</string>
+    <string name="notif_daily_title">JaafarCapsule 2027 ✨</string>
+    <string name="notif_daily_body_1">ثانية واحدة تكفي لحفظ يومك. صوّرها الآن واحفظها لسنة 2028.</string>
+    <string name="notif_daily_body_2">الوقت العشوائي حان! وثّق لحظتك الحالية قبل ما تروح.</string>
+    <string name="notif_daily_body_3">كبسولة اليوم بانتظارك — ثانية واحدة بس، بدون معاينة.</string>
+    <string name="notif_unlock_title">انفتحت JaafarCapsule 2027 🎉</string>
+    <string name="notif_unlock_body">كل لحظاتك وثوانيك صارت جاهزة. افتح التطبيق لتشاهد ملخص سنتك.</string>
+
+    <!-- Recap (Unlocked only) -->
+    <string name="recap_header">ملخص JaafarCapsule 2027</string>
+    <string name="recap_opt_date">إظهار التاريخ (2027/MM/DD)</string>
+    <string name="recap_opt_mood">إظهار المزاج</string>
+    <string name="recap_opt_note">إظهار الملاحظة</string>
+    <string name="recap_opt_lufs">توحيد مستوى الصوت تلقائياً (LUFS)</string>
+    <string name="recap_opt_crossfade">انتقال ناعم بين المقاطع (Crossfade)</string>
+    <string name="recap_generate_cta">توليد فيديو الملخص</string>
+    <string name="recap_generating">جارٍ الدمج الاحترافي… %1$d%%</string>
+    <string name="recap_export_cta">حفظ في المعرض</string>
+    <string name="recap_export_success">تم تصدير الملخص إلى المعرض</string>
+    <string name="recap_export_error">تعذّر التصدير، تحقق من المساحة المتاحة.</string>
+    <string name="recap_mood_curve">منحنى المزاج لعام 2027</string>
+    <string name="recap_timeline_title">الخط الزمني للذكريات</string>
+    <string name="recap_empty">لا توجد مقاطع محفوظة بعد لتوليد الملخص.</string>
+    <string name="recap_surprise_button">افتح مفاجأة 2027 السرية ✨</string>
+    <string name="recap_surprise_close">إغلاق</string>
+</resources>
